@@ -1,0 +1,37 @@
+id: band_structure
+name: 能带结构
+category: dft/electronic-structure
+version: 0.1.0
+description: 绘制 DFT 能带结构图（能量-波矢），支持高对称点竖线、费米能对齐与直接/间接带隙标注；输入来自 sumo/castep_to_table 导出的宽表或用户预处理的能带数据
+requires_origin: true
+runner: runner.py
+schema: schema.json
+example: example_bi2s3.csv
+outputs: [opju, png, pdf, tif]
+status: implemented
+visibility: public
+workflow: scientific_table
+service: service.py
+ui_order: 100
+family: dft
+examples:
+  - id: bi2s3
+    name_zh: Bi₂S₃ 体相能带（真实 CASTEP 数据）
+    file: example_bi2s3.csv
+    description_zh: 由 scripts/castep_to_table.py 从 CdS/Bi2S3 CASTEP 输出导出的能带宽表。
+blank_template: data_template.csv
+data_guide:
+  headline_zh: 绘制能量-波矢能带图，费米能对齐 Y=0，高对称点作为 X 轴刻度。
+  required_columns: [k-path 累积距离列, 一个或多个能带能量列（eV）]
+  optional_columns: [高对称点位置/标签辅助列]
+  accepted_layouts: [宽表：首列 k 路径坐标，后续列每条能带]
+  aliases:
+    - kpath/k-path/distance/波矢/k 路径/累积距离
+    - band/band1..bandN/energy/能量/eigenvalue/本征值
+    - E/eV
+  notes_zh:
+    - 所有能带共用同一 X 轴（k 路径坐标），Y 轴为能量，费米能对齐 Y=0
+    - 高对称点标签与竖线位置必须来自输入或 cell 文件，不凭空生成
+    - 能带默认同色、无图例（能带是连续族，不按系列区分配色）
+    - 直接/间接带隙由 VBM/CBM 的 k 位置判定，仅在数据足够时标注
+    - 原始 CASTEP .bands/.castep_bin 文件始终只读，先经 castep_to_table 转换

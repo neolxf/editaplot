@@ -1,0 +1,37 @@
+id: reaction_profile
+name: 反应自由能路径
+category: dft/thermodynamics
+version: 0.1.0
+description: 绘制催化反应自由能路径（反应坐标-能量阶梯图），支持中间体标签、活化能垒与多路径对比
+requires_origin: true
+runner: runner.py
+schema: schema.json
+example: example_hcho.csv
+outputs: [opju, png, pdf, tif]
+status: implemented
+visibility: public
+workflow: scientific_table
+service: service.py
+ui_order: 102
+family: dft
+examples:
+  - id: hcho
+    name_zh: 甲醛氧化两条反应路径（真实 DFT 数据）
+    file: example_hcho.csv
+    description_zh: 基于 scripts/plot_reaction_path.py 的两条甲醛氧化路径相对能量。
+blank_template: data_template.csv
+data_guide:
+  headline_zh: 绘制反应坐标-相对自由能阶梯图，支持多路径对比与能垒标注。
+  required_columns: [反应坐标列（步骤序号或中间体名）, 一个或多个路径的相对能量列（eV）]
+  optional_columns: [中间体标签列]
+  accepted_layouts: [宽表：首列反应坐标，后续列每条路径的相对能量]
+  aliases:
+    - coordinate/step/reaction coordinate/反应坐标/步/步骤
+    - energy/delta e/relative energy/相对能量/自由能/能量
+    - path/path a/path b/路径
+  notes_zh:
+    - Y 轴为相对自由能（eV），以初始态或最稳定中间体为零点
+    - 每条路径一个系列，按 dft_energy 配色区分，保留可编辑图例
+    - 活化能垒、反应能由用户提供或显式标注，不自动计算
+    - X 轴为反应坐标序号（0,1,2,...），中间体名（IS/TS/INT/FS 等）在 Origin 中编辑 X 刻度文本
+    - 原始 DFT 能量只读，先整理成相对能量宽表再交给本模板

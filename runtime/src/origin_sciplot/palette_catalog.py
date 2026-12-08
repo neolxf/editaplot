@@ -19,7 +19,7 @@ _ALLOWED_MODES: Final[frozenset[str]] = frozenset(
     {"qualitative", "sequential", "diverging", "accent"}
 )
 _RISK_LEVELS: Final[frozenset[str]] = frozenset({"low", "medium", "high"})
-_PUBLIC_DEFAULT_COUNT: Final[int] = 8
+_PUBLIC_DEFAULT_COUNT: Final[int] = 11
 
 
 @dataclass(frozen=True, slots=True)
@@ -252,6 +252,66 @@ _PALETTES: Final[dict[str, ScientificPalette]] = {
         cvd_risk="high",
         grayscale_risk="high",
         public_default=True,
+    ),
+    "dft_bands": _palette(
+        "dft_bands",
+        "能带深蓝",
+        "DFT Band Navy",
+        ("#1B2A4A", "#2C4A7C", "#4A6FA5", "#7B9DC4", "#A8C0DA", "#D5E0EE"),
+        background="#FFFFFF",
+        neutral_text="#1B2A4A",
+        allowed_modes=("sequential", "accent"),
+        recommended_charts=("band_structure", "line", "area", "multi_panel"),
+        max_qualitative_categories=3,
+        requires_redundant_encoding=False,
+        cvd_risk="low",
+        grayscale_risk="low",
+        public_default=True,
+    ),
+    "dft_dos": _palette(
+        "dft_dos",
+        "态密度元素",
+        "DFT DOS Elemental",
+        ("#C0392B", "#E67E22", "#F1C40F", "#27AE60", "#2980B9", "#8E44AD"),
+        background="#FFFFFF",
+        neutral_text="#1B2A4A",
+        allowed_modes=("qualitative", "accent"),
+        recommended_charts=("dos_pdos", "stacked_area", "line", "grouped_bar"),
+        max_qualitative_categories=5,
+        requires_redundant_encoding=True,
+        cvd_risk="medium",
+        grayscale_risk="medium",
+        public_default=True,
+    ),
+    "dft_energy": _palette(
+        "dft_energy",
+        "能量阶梯",
+        "DFT Energy Profile",
+        ("#2C3E50", "#E74C3C", "#F39C12", "#27AE60", "#3498DB", "#9B59B6"),
+        background="#FFFFFF",
+        neutral_text="#1B2A4A",
+        allowed_modes=("qualitative", "accent"),
+        recommended_charts=("reaction_profile", "step", "line", "scatter"),
+        max_qualitative_categories=5,
+        requires_redundant_encoding=True,
+        cvd_risk="medium",
+        grayscale_risk="medium",
+        public_default=True,
+    ),
+    "cvd_safe": _palette(
+        "cvd_safe",
+        "色盲友好",
+        "Colourblind Safe",
+        ("#0072B2", "#D55E00", "#009E73", "#CC79A7", "#E69F00", "#56B4E9"),
+        background="#FFFFFF",
+        neutral_text="#1B2A4A",
+        allowed_modes=("qualitative", "accent"),
+        recommended_charts=("band_structure", "dos_pdos", "reaction_profile", "line", "scatter", "grouped_bar"),
+        max_qualitative_categories=6,
+        requires_redundant_encoding=False,
+        cvd_risk="low",
+        grayscale_risk="medium",
+        public_default=False,
     ),
 }
 

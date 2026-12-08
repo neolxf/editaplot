@@ -499,6 +499,12 @@ def _style_label(label: Any, size_pt: float, *, bold: bool = True) -> None:
     label.set_float("fsize", size_pt)
     label.set_int("bold", int(bold))
     label.set_int("color", 1)
+    # The shipped Origin theme underlines text labels; axis titles should not be
+    # underlined in a publication figure.
+    try:
+        label.set_int("underline", 0)
+    except Exception:
+        pass
 
 
 def _set_borderless_legend(legend: Any) -> int:
@@ -677,7 +683,11 @@ def _set_axis_titles(
                 "y_title": spec.y_title,
                 "y2_title": spec.y2_title or "",
             }[name]
-            label.text = rf"\b({text})"
+            # Set plain text; bold is applied via the LT_execute block below.
+            # ``\b()`` is intentionally avoided: on this Origin baseline it is
+            # stored verbatim (not parsed) and resets the label format, which
+            # produced the "underline ghost" effect in earlier renders.
+            label.text = text
     layer.obj.LT_execute(
         f"xb.font=font({style.font_family});xb.bold=1;xb.color=color(black);"
         f"xb.fsize={style.axis_title_size_pt};"
@@ -755,9 +765,12 @@ def _position_axis_titles_on_page(
     if y2_title is not None:
         width = float(y2_title.get_float("width"))
         height = float(y2_title.get_float("height"))
+        # Keep the right-axis title immediately beside the frame. Scaling the
+        # remaining margin (the old behaviour) pushes it off the page once a
+        # reserved legend column narrows the plot field.
         place(
             y2_title,
-            (page_width * (layer_right + (100.0 - layer_right) * 0.56) / 100.0 - width / 2.0),
+            page_width * layer_right / 100.0 + page_width * 0.008 - width / 2.0,
             page_height * (layer_top + layer_height / 2.0) / 100.0 - height / 2.0,
         )
 
@@ -973,6 +986,11 @@ def _bind_category_labels(layer: Any, worksheet: Any, table: OriginTablePlan) ->
         f"range __scientific_categories={dataset};axis -ps X T __scientific_categories;"
     ):
         raise OriginDrawError("Origin could not bind category tick labels.")
+    # ``axis -ps`` can also populate a tick-label table on Origin 10.10 for
+    # grouped categorical layouts such as raincloud.  The text binding is what
+    # the figure needs; an inherited table draws framed cells around every
+    # category, so disable it explicitly and keep Text-from-Dataset labels.
+    layer.set_int("x.label.table", 0)
     layer.set_int("x.minorTicks", 0)
     if layer.get_int("x.label.type") != 2:
         raise OriginDrawError("Origin did not keep Text from Dataset category labels.")
@@ -1066,7 +1084,7 @@ def _position_publication_legend(
         "left",
         page_width
         * (
-            (style.layer_left_percent + style.layer_width_percent) / 100 + 0.6 / style.page_width_cm
+            (style.layer_left_percent + style.layer_width_percent) / 100 + 1.3 / style.page_width_cm
             if external else style.layer_left_percent / 100 + 0.3 / style.page_width_cm
         ),
     )
@@ -1075,9 +1093,23 @@ def _position_publication_legend(
     )
     layer.obj.LT_execute("doc -uw;")
     bounds = {key: float(legend.get_float(key)) for key in ("left", "top", "width", "height")}
+    plot_right = page_width * (style.layer_left_percent + style.layer_width_percent) / 100
+    if (
+        external
+        and bounds["width"] > 0
+        and bounds["left"] + bounds["width"] > page_width * 0.99
+    ):
+        # The reserved column is estimated from the source column names, but the
+        # rendered display labels are measured by Origin. Re-anchor the legend
+        # against the real width instead of failing on a rounding-level overrun;
+        # the "must stay right of the plot field" guarantee is still enforced below.
+        fitted_left = page_width * 0.99 - bounds["width"]
+        if fitted_left > plot_right:
+            legend.set_float("left", fitted_left)
+            layer.obj.LT_execute("doc -uw;")
+            bounds = {key: float(legend.get_float(key)) for key in ("left", "top", "width", "height")}
     attach = int(legend.get_int("attach"))
     frame = int(legend.get_int("showframe"))
-    plot_right = page_width * (style.layer_left_percent + style.layer_width_percent) / 100
     if (
         not all(math.isfinite(v) for v in (page_width, page_height, *bounds.values()))
         or page_width <= 0
@@ -1092,11 +1124,18 @@ def _position_publication_legend(
         or attach != 1
         or frame != 0
     ):
+        detail = (
+            "The external legend does not fit its reserved column; "
+            "use shorter display labels or a larger page."
+            if external
+            else "The legend does not fit within the physical page; "
+            "use a larger page or shorter display labels."
+        )
         raise OriginDrawError(
-            ("The external legend does not fit its reserved column; "
-             "use shorter display labels or a larger page.")
-            if external else ("The legend does not fit within the physical page; "
-                              "use a larger page or shorter display labels.")
+            f"[legend left={bounds['left']:.2f} top={bounds['top']:.2f} "
+            f"width={bounds['width']:.2f} height={bounds['height']:.2f} "
+            f"page={page_width:.2f}x{page_height:.2f} plot_right={plot_right:.2f} "
+            f"attach={attach} frame={frame}] {detail}"
         )
     return {
         **{f"legend.{key}": value for key, value in bounds.items()},
@@ -1501,8 +1540,8 @@ def _add_uv_vis_inset(
     y_title.text = rf"\b({spec.inset_y_title or ''})"
     _style_label(x_title, inset_style.axis_title_size_pt)
     _style_label(y_title, inset_style.axis_title_size_pt)
-    x_title.set_int("attach", 1)
-    y_title.set_int("attach", 1)
+    x_title.set_int("attach", 0)
+    y_title.set_int("attach", 0)
     inset_font_code = _origin_font_code(op, inset_style.font_family)
     x_title.set_int("font", inset_font_code)
     y_title.set_int("font", inset_font_code)
@@ -1511,11 +1550,11 @@ def _add_uv_vis_inset(
         f"yl.font=font({inset_style.font_family});yl.bold=1;yl.fsize={inset_style.axis_title_size_pt};"
     )
     inset.obj.LT_execute("doc -uw;")
-    _position_axis_titles_on_page(
-        op,
-        inset,
-        {"x_title": x_title, "y_title": y_title},
-    )
+    # Do NOT reuse the full-page title-placement helper here: it centres the x
+    # title between the layer bottom and the page bottom, which is correct for a
+    # full-page layer but drops an inset title far below the inset frame (visible
+    # as a stray "hν (eV)" label inside the main plot). Let Origin keep the
+    # inset layer's own axis-title placement.
     inset.obj.LT_execute("doc -uw;")
     for name in ("Legend", "legend"):
         with suppress(Exception):
@@ -1671,6 +1710,8 @@ def _build_origin_graph(
     title_labels = _set_axis_titles(op, layer, preparation)
     legend_entries = [item for item in table.series if not item.is_reference]
     if preparation.plot_spec.plot_kind == "paired_trajectory":
+        legend_entries = []
+    if preparation.plot_spec.plot_kind in {"band_structure"}:
         legend_entries = []
     legend = _style_legend(op, layer, legend_entries, main_plots, style)
     graph.activate()

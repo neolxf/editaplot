@@ -1,0 +1,36 @@
+id: dos_pdos
+name: 态密度 / 分波态密度
+category: dft/electronic-structure
+version: 0.1.0
+description: 绘制 DFT 态密度（DOS）或元素/轨道投影分波态密度（PDOS），能量轴对齐费米能，支持按元素/轨道配色堆叠
+requires_origin: true
+runner: runner.py
+schema: schema.json
+example: example_bi2s3_dos.csv
+outputs: [opju, png, pdf, tif]
+status: implemented
+visibility: public
+workflow: scientific_table
+service: service.py
+ui_order: 101
+family: dft
+examples:
+  - id: bi2s3_dos
+    name_zh: Bi₂S₃ 分波态密度（真实 CASTEP PDOS）
+    file: example_bi2s3_dos.csv
+    description_zh: 由 scripts/castep_to_table.py dos 从 Bi2S3_DOS.pdos_bin 导出的投影 DOS。
+blank_template: data_template.csv
+data_guide:
+  headline_zh: 绘制能量-态密度曲线，费米能对齐 Y 轴零点，按元素/轨道分系列。
+  required_columns: [能量列（E-E_F，eV）, 一个或多个 DOS/PDOS 系列]
+  optional_columns: [自旋向上/向下分量]
+  accepted_layouts: [宽表：首列能量，后续列 DOS/PDOS 系列]
+  aliases:
+    - energy/E-E_F/e-ef/能量/能量差
+    - dos/pdos/态密度/分波态密度/Bi p/S 3p/轨道
+  notes_zh:
+    - 能量轴对齐费米能（E-E_F=0 为费米能），Y=0 处绘制浅灰虚线参考
+    - 每个元素/轨道一个系列，按 dft_dos 配色区分，保留可编辑图例
+    - 自旋极化体系可提供自旋向上/向下两套，向上为正值、向下为负值（或分列）
+    - 不从 pdos_bin 静默积分，原始 CASTEP 输出先经 castep_to_table dos 转换
+    - d 带中心等衍生量仅在用户显式提供时标注

@@ -250,6 +250,9 @@ TEMPLATE_CAPABILITY_PROFILES: dict[str, TemplateCapabilityProfile] = {
     "xps": _profile("xps", OriginCapability.XPS_FILL_TWO_COLOR),
     "xps_compare": _profile("xps_compare"),
     "xrd": _profile("xrd"),
+    "band_structure": _profile("band_structure"),
+    "dos_pdos": _profile("dos_pdos"),
+    "reaction_profile": _profile("reaction_profile"),
 }
 
 ALL_ORIGIN_CAPABILITIES = frozenset(OriginCapability)

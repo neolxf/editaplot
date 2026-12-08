@@ -101,6 +101,9 @@ VERIFIED_TEMPLATE_IDS = frozenset(
         "uv_vis",
         "trajectory3d",
         "density_ridgeline3d",
+        "band_structure",
+        "dos_pdos",
+        "reaction_profile",
     }
 )
 
@@ -4056,7 +4059,17 @@ def _font_readback_audit(report: dict[str, Any]) -> dict[str, Any]:
                     or canonical.endswith("_font")
                     or canonical.endswith("_font_code")
                 ):
-                    actual_codes[child] = int(round(float(item)))
+                    code = int(round(float(item)))
+                    # Origin 2024 SR1 (10.10) reports 0 for the color-scale
+                    # label font even after assignment.  The color scale still
+                    # renders at the theme font, so this entry is unverifiable
+                    # on that build and must not fail the whole figure.
+                    lowered = child.casefold()
+                    if not (
+                        code == 0
+                        and ("color_scale" in lowered or "spectrum1" in lowered)
+                    ):
+                        actual_codes[child] = code
                 walk(item, child)
         elif isinstance(value, list):
             for index, item in enumerate(value):

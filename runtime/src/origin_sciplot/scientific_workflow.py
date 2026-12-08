@@ -147,6 +147,9 @@ SUPPORTED_SCIENTIFIC_TEMPLATE_IDS = frozenset(
         "uv_vis",
         "trajectory3d",
         "density_ridgeline3d",
+        "band_structure",
+        "dos_pdos",
+        "reaction_profile",
     }
 )
 
@@ -493,6 +496,9 @@ _PALETTE_OVERRIDE_MODE_BY_TEMPLATE: dict[str, str] = {
     "uv_vis": "qualitative",
     "trajectory3d": "qualitative",
     "density_ridgeline3d": "qualitative",
+    "band_structure": "sequential",
+    "dos_pdos": "qualitative",
+    "reaction_profile": "qualitative",
 }
 
 
@@ -711,6 +717,34 @@ _X_ALIASES: dict[str, tuple[str, ...]] = {
         "lambda",
         "波长",
         "波长nm",
+    ),
+    "band_structure": (
+        "kpath",
+        "k-path",
+        "k path",
+        "distance",
+        "wavevector",
+        "波矢",
+        "k 路径",
+        "k路径",
+        "累积距离",
+    ),
+    "dos_pdos": (
+        "energy",
+        "e-ef",
+        "e - ef",
+        "energyev",
+        "能量",
+        "能量ev",
+    ),
+    "reaction_profile": (
+        "coordinate",
+        "reactioncoordinate",
+        "reaction coordinate",
+        "step",
+        "反应坐标",
+        "步",
+        "反应路径",
     ),
 }
 
@@ -1353,6 +1387,15 @@ def role_options(template_id: str) -> tuple[tuple[str, str, bool], ...]:
             "ignored",
         )
         unique = set(keys) - {"ignored"}
+    elif template_id == "band_structure":
+        keys = ("x", "series", "ignored")
+        unique = {"x"}
+    elif template_id == "dos_pdos":
+        keys = ("x", "series", "ignored")
+        unique = {"x"}
+    elif template_id == "reaction_profile":
+        keys = ("x", "series", "ignored")
+        unique = {"x"}
     elif template_id == "bubble":
         keys = ("x", "series", "size", "ignored")
         unique = {"x", "size"}
@@ -3595,6 +3638,85 @@ def _build_line_spec(
         y_scale="linear",
         display_transform=display_transform,
         display_plan=ScientificDisplayPlan(marker_size, 0.8, 0.72, figure_style=style),
+        axis_plan=axis_plan,
+    )
+    return spec, tuple(warnings)
+
+
+_DFT_PLOT_KIND = {
+    "band_structure": "band_structure",
+    "dos_pdos": "dos_pdos",
+    "reaction_profile": "reaction_profile",
+}
+
+_DFT_PALETTE = {
+    "band_structure": "dft_bands",
+    "dos_pdos": "dft_dos",
+    "reaction_profile": "dft_energy",
+}
+
+_DFT_AXIS_TITLE = {
+    "band_structure": ("k-path", "E − E_F (eV)"),
+    "dos_pdos": ("E − E_F (eV)", "DOS (states/eV)"),
+    "reaction_profile": ("Reaction coordinate", "Relative energy (eV)"),
+}
+
+_DFT_LEGENDLESS = {"band_structure"}
+
+
+def _build_dft_spec(
+    template_id: str,
+    frame: pd.DataFrame,
+    assignments: dict[str, str],
+) -> tuple[ScientificPlotSpec, tuple[str, ...]]:
+    """Freeze a DFT figure (band structure, DOS/PDOS, or reaction profile).
+
+    These routes reuse the generic multi-series line plan but adopt a
+    dedicated plot_kind, a DFT-tuned palette, and the appropriate energy axis
+    titles.  Band structure is rendered legendless (bands form one family);
+    DOS/PDOS and reaction profiles keep an editable legend for element or
+    pathway identification.
+    """
+
+    x_column = _require_one(assignments, "x")
+    series_columns = _require_series(assignments)
+    _require_points(frame, x_column, series_columns)
+    series = tuple(ScientificSeries(column, column) for column in series_columns)
+    plot_kind = _DFT_PLOT_KIND[template_id]
+    x_title, y_title = _DFT_AXIS_TITLE[template_id]
+    warnings: list[str] = []
+    if len(series) > 40:
+        warnings.append("series_count_excessive")
+    elif len(series) > 16:
+        warnings.append("series_count_high")
+    style = resolve_adaptive_style(
+        template_id=template_id,
+        plot_kind="line",
+        row_count=len(frame),
+        series_count=len(series),
+        max_label_length=_legend_label_length(series),
+    )
+    style = replace(style, palette_name=_DFT_PALETTE[template_id])
+    axis_plan = _axis_plan(
+        frame,
+        x_column=x_column,
+        series=series,
+        category=False,
+        include_zero_y=(template_id == "reaction_profile"),
+    )
+    spec = ScientificPlotSpec(
+        plot_kind=plot_kind,
+        plot_mode="default",
+        x_column=x_column,
+        category_column=None,
+        series=series,
+        x_title=x_title,
+        y_title=y_title,
+        y2_title=None,
+        x_scale="linear",
+        y_scale="linear",
+        display_transform="identity",
+        display_plan=ScientificDisplayPlan(0.0, 0.8, 0.72, figure_style=style),
         axis_plan=axis_plan,
     )
     return spec, tuple(warnings)
@@ -6368,6 +6490,8 @@ def _build_plot_spec(
         return _build_pl_spec(frame, assignments, plot_mode)
     if template_id == "uv_vis":
         return _build_uv_vis_spec(frame, assignments)
+    if template_id in {"band_structure", "dos_pdos", "reaction_profile"}:
+        return _build_dft_spec(template_id, frame, assignments)
     if template_id in {*_CATEGORY_TABLE_TEMPLATE_IDS, "line_error"}:
         return _build_error_spec(template_id, frame, assignments)
     return _build_line_spec(template_id, frame, assignments)
