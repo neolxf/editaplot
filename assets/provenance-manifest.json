@@ -18,7 +18,7 @@
     "reviewed_on": "2026-10-25",
     "scope": "all listed CSV and PNG assets; synthetic/generated status, PHI, labels, metadata, payment-identifier intent, and redistribution boundary"
   },
-  "asset_count": 251,
+  "asset_count": 257,
   "assets": [
     {
       "path": "assets/gallery/bar-error-groups.png",
@@ -1709,6 +1709,22 @@
       "png_text": {}
     },
     {
+      "path": "runtime/templates/band_structure/data_template.csv",
+      "kind": "synthetic_runtime_fixture",
+      "size_bytes": 532,
+      "sha256": "5eab8e3ba447e35207914d08f417d2b31bdbb4d8b4f2156207982f7f13fcf466",
+      "synthetic_or_generated": true,
+      "contains_phi": false
+    },
+    {
+      "path": "runtime/templates/band_structure/example_bi2s3.csv",
+      "kind": "synthetic_runtime_fixture",
+      "size_bytes": 4124,
+      "sha256": "32f97fa3c79fc86ac42d5fa2e4a9755a8b9587000e4c7a47c0d8ec6a2214f0fe",
+      "synthetic_or_generated": true,
+      "contains_phi": false
+    },
+    {
       "path": "runtime/templates/bar/data_template.csv",
       "kind": "synthetic_runtime_fixture",
       "size_bytes": 54,
@@ -1881,6 +1897,22 @@
       "kind": "synthetic_runtime_fixture",
       "size_bytes": 230,
       "sha256": "767bb4c524b341d1d63b109f300a4eee2cc90f679e0cc5e65a7ed8d75a4d516c",
+      "synthetic_or_generated": true,
+      "contains_phi": false
+    },
+    {
+      "path": "runtime/templates/dos_pdos/data_template.csv",
+      "kind": "synthetic_runtime_fixture",
+      "size_bytes": 381,
+      "sha256": "d7759460745624aabc362996f14c666ec2f1ad78bd43bcf336526c94d1a56f40",
+      "synthetic_or_generated": true,
+      "contains_phi": false
+    },
+    {
+      "path": "runtime/templates/dos_pdos/example_bi2s3_dos.csv",
+      "kind": "synthetic_runtime_fixture",
+      "size_bytes": 7124,
+      "sha256": "d8cb1b0e30cf83abbc80989b7f8e1d22a299beac4e2107d15b02ba08c3b8478f",
       "synthetic_or_generated": true,
       "contains_phi": false
     },
@@ -2225,6 +2257,22 @@
       "kind": "synthetic_runtime_fixture",
       "size_bytes": 214,
       "sha256": "b22b2f1af955fda47d7b93cd0ad96b5abb7fe6219742e0552a4b03e81db0c985",
+      "synthetic_or_generated": true,
+      "contains_phi": false
+    },
+    {
+      "path": "runtime/templates/reaction_profile/data_template.csv",
+      "kind": "synthetic_runtime_fixture",
+      "size_bytes": 80,
+      "sha256": "d91a6f2f7bfcaa9ee8a9002f7224de91e14d7fb8c3b1370459ab7ae8330ffcc7",
+      "synthetic_or_generated": true,
+      "contains_phi": false
+    },
+    {
+      "path": "runtime/templates/reaction_profile/example_hcho.csv",
+      "kind": "synthetic_runtime_fixture",
+      "size_bytes": 82,
+      "sha256": "0e4eeac5a195f1228dad8fe2e26db2c02b107c6ae020bf39f046f4dd0b88487f",
       "synthetic_or_generated": true,
       "contains_phi": false
     },

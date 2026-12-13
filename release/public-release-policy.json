@@ -54,25 +54,26 @@
   ],
   "allow_exact": [
     ".gitattributes",
-    ".gitignore",
     ".github/CODEOWNERS",
     ".github/dependabot.yml",
     ".github/workflows/public-release.yml",
     ".github/workflows/star-trend.yml",
     ".github/workflows/tests.yml",
+    ".gitignore",
     "ASSET_PROVENANCE.md",
     "AUTHORS.md",
+    "CATALYSIS-FIGURE-SOP.md",
     "CHANGELOG.md",
     "CITATION.cff",
     "CODE_OF_CONDUCT.md",
     "CONTRIBUTING.md",
-    "editaplot.cmd",
     "LICENSE",
     "NOTICE",
     "PRIVACY.md",
     "README.en.md",
     "README.md",
     "SECURITY.md",
+    "SKILL.md",
     "SUPPORT.md",
     "THIRD_PARTY_NOTICES.md",
     "assets/provenance-manifest.json",
@@ -81,8 +82,8 @@
     "assets/support/wechat-tip.png",
     "docs/asset-provenance.md",
     "docs/dependency-inventory.md",
-    "docs/gallery.md",
     "docs/gallery.en.md",
+    "docs/gallery.md",
     "docs/installation.md",
     "docs/origin-2021-2026-compatibility.md",
     "docs/palette-guide.md",
@@ -90,6 +91,7 @@
     "docs/quickstart.zh-CN.md",
     "docs/release-boundaries.md",
     "docs/research_signals.md",
+    "editaplot.cmd",
     "pyproject.toml",
     "release/public-release-policy.json",
     "requirements-runtime.lock",
@@ -99,14 +101,14 @@
     "skill/editaplot/LICENSE",
     "skill/editaplot/NOTICE",
     "skill/editaplot/scripts/launch_managed.ps1",
-    "tools/build_palette_assets.py",
     "tools/build_asset_provenance.py",
+    "tools/build_palette_assets.py",
     "tools/build_runtime_manifest.py",
     "tools/build_showcase.py",
     "tools/build_star_trend.py",
-    "tools/generate_showcase_data.py",
     "tools/generate_research_data.py",
     "tools/generate_shap_dashboard_data.py",
+    "tools/generate_showcase_data.py",
     "tools/sync_public_gallery.py",
     "tools/verify_public_release.py"
   ],
@@ -161,6 +163,12 @@
     },
     {
       "prefix": "tests/",
+      "extensions": [
+        ".py"
+      ]
+    },
+    {
+      "prefix": "scripts/",
       "extensions": [
         ".py"
       ]
@@ -224,7 +232,7 @@
     "thumbs.db"
   ],
   "max_file_bytes": 1048576,
-  "max_total_bytes": 12582912,
+  "max_total_bytes": 16777216,
   "binary_extensions": [
     ".png"
   ],
@@ -375,7 +383,7 @@
     "manifest": "assets/gallery/gallery-manifest.json",
     "expected_case_count": 54,
     "expected_display_case_count": 45,
-    "expected_public_route_count": 45,
+    "expected_public_route_count": 48,
     "reject_nonempty_png_text": true
   },
   "palettes": {
@@ -397,7 +405,7 @@
     "gallery_fixture_generator": "tools/generate_showcase_data.py",
     "research_fixture_generator": "tools/generate_research_data.py",
     "required_review_decision": "approved_for_public_source_release",
-    "expected_asset_count": 251,
+    "expected_asset_count": 257,
     "require_synthetic_or_generated": true,
     "require_contains_phi_false": true
   }

@@ -992,6 +992,36 @@ _INTENT_KEYWORDS: dict[str, tuple[str, ...]] = {
         "基线焦点",
         "焦点定位",
     ),
+    "band_structure": (
+        "bandstructure",
+        "bandgap",
+        "band",
+        "能带",
+        "能带结构",
+        "带隙",
+        "kpath",
+        "波矢",
+    ),
+    "dos_pdos": (
+        "dospdos",
+        "pdos",
+        "dos",
+        "态密度",
+        "分波态密度",
+        "projecteddos",
+        "partialdos",
+    ),
+    "reaction_profile": (
+        "reactionprofile",
+        "reactionpath",
+        "energyprofile",
+        "reactioncoordinate",
+        "反应路径",
+        "反应坐标",
+        "能垒",
+        "活化能",
+        "过渡态",
+    ),
 }
 
 

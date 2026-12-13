@@ -178,6 +178,9 @@ TEMPLATE_PRIMITIVE_COMPATIBILITY: dict[str, frozenset[str]] = {
     "trajectory3d": _COMMON_CONTEXT_PRIMITIVES | frozenset({"line", "symbol", "line_symbol"}),
     "density_ridgeline3d": _COMMON_CONTEXT_PRIMITIVES
     | frozenset({"line", "symbol", "line_symbol"}),
+    "band_structure": _COMMON_CONTEXT_PRIMITIVES | _LINE_PRIMITIVES,
+    "dos_pdos": _COMMON_CONTEXT_PRIMITIVES | _LINE_PRIMITIVES,
+    "reaction_profile": _COMMON_CONTEXT_PRIMITIVES | _LINE_PRIMITIVES,
 }
 
 TEMPLATE_MODE_PRIMITIVE_EXTENSIONS: dict[tuple[str, str], frozenset[str]] = {

@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "source_policy": "curated EditaPlot runtime; caches, tests, builds, outputs, binaries, and local paths excluded",
-  "file_count": 473,
+  "file_count": 497,
   "files": [
     {
       "path": "LICENSE",
@@ -165,8 +165,8 @@
     },
     {
       "path": "src/origin_sciplot/origin_backend/scientific_renderer.py",
-      "size_bytes": 74075,
-      "sha256": "4f0a9671d0c4ca793b6f8c9a512bcebf78cfa2d4a0bf001202fc05f637ad05cb"
+      "size_bytes": 76510,
+      "sha256": "6addf1a2fa8a8aa39e2dbf7aa4bd26f3a95915e9cbb4443725d2b86afc966a58"
     },
     {
       "path": "src/origin_sciplot/origin_backend/session.py",
@@ -190,8 +190,8 @@
     },
     {
       "path": "src/origin_sciplot/origin_backend/template_capabilities.py",
-      "size_bytes": 15882,
-      "sha256": "bf50fd03c83348a37ada8f55f463da92226f1f83f27ca046ea6b261201557fac"
+      "size_bytes": 16024,
+      "sha256": "c7ac858e2b87061a1798908adb708abe075ffdc045c7e7b89bed024066e75e16"
     },
     {
       "path": "src/origin_sciplot/origin_backend/time_frequency_renderer.py",
@@ -220,8 +220,8 @@
     },
     {
       "path": "src/origin_sciplot/palette_catalog.py",
-      "size_bytes": 14795,
-      "sha256": "0ad5f9395921c81a25b1d830ef7c061e6bd8ad88dd06825adc7dcc9bc7dcb8a9"
+      "size_bytes": 16987,
+      "sha256": "53d04507210a4902f7bbec7bf543eb3889aed0dc507a0781af06e4dc6e5922e0"
     },
     {
       "path": "src/origin_sciplot/project_paths.py",
@@ -235,8 +235,8 @@
     },
     {
       "path": "src/origin_sciplot/reference_adaptation.py",
-      "size_bytes": 29871,
-      "sha256": "5d48e471c9da9143db55ff8f4359db3c97c975778968a998c48433a01a6db069"
+      "size_bytes": 30074,
+      "sha256": "a88d2b6e43bfe07d701e7193f943d2af34f0b40543c85d0cc11192da81c594b6"
     },
     {
       "path": "src/origin_sciplot/reference_figure.py",
@@ -280,8 +280,8 @@
     },
     {
       "path": "src/origin_sciplot/scientific_workflow.py",
-      "size_bytes": 245253,
-      "sha256": "104341e7f5da1bf8527cb8d8d4bb6a220b6f15ed113a611f36abe7043b5daa70"
+      "size_bytes": 248938,
+      "sha256": "66d3edf88f0121546706a0b1383011db2a83d8335d17ee7c3a3417ba3a0c2807"
     },
     {
       "path": "src/origin_sciplot/semantic_analysis.py",
@@ -407,6 +407,46 @@
       "path": "src/origin_sciplot/xrd_semantics.py",
       "size_bytes": 22003,
       "sha256": "9398eb115a11efd638a83fcc64df2294e77b4879fdc7a08345a41582c9052823"
+    },
+    {
+      "path": "templates/band_structure/data_contract.md",
+      "size_bytes": 866,
+      "sha256": "ba7d5d062959f23497866da6964f7b6c8e01de3a42668fec7f7b98f47ca7262a"
+    },
+    {
+      "path": "templates/band_structure/data_template.csv",
+      "size_bytes": 532,
+      "sha256": "5eab8e3ba447e35207914d08f417d2b31bdbb4d8b4f2156207982f7f13fcf466"
+    },
+    {
+      "path": "templates/band_structure/example_bi2s3.csv",
+      "size_bytes": 4124,
+      "sha256": "32f97fa3c79fc86ac42d5fa2e4a9755a8b9587000e4c7a47c0d8ec6a2214f0fe"
+    },
+    {
+      "path": "templates/band_structure/manifest.yaml",
+      "size_bytes": 1720,
+      "sha256": "0f704d9cc05fd0cd33c563654edea6ea0e813688bede63523182d0b09bb22a92"
+    },
+    {
+      "path": "templates/band_structure/runner.py",
+      "size_bytes": 407,
+      "sha256": "358878e33a50630fa7cad23dc0826f45f81ad4aa744b798525f64f4b884b7276"
+    },
+    {
+      "path": "templates/band_structure/schema.json",
+      "size_bytes": 319,
+      "sha256": "02303c9b78de02a57ab21947903bc31792e29196c42d2cfdd8ef4e138a3e0a81"
+    },
+    {
+      "path": "templates/band_structure/service.py",
+      "size_bytes": 218,
+      "sha256": "367ad7b9a7f16d3fad9390673111a2d399010e0dd73eb54b2b28c455b32ea922"
+    },
+    {
+      "path": "templates/band_structure/visual_contract.md",
+      "size_bytes": 1287,
+      "sha256": "d707773615dbc03e247d7d042a3383b37330a206e33a481bfc30aacc505ff2ee"
     },
     {
       "path": "templates/bar/data_contract.md",
@@ -827,6 +867,46 @@
       "path": "templates/diagnostic_curve/visual_contract.md",
       "size_bytes": 226,
       "sha256": "cc39f55c70922d7ba3828099238094f51d00540bb65222407e003488b59e8498"
+    },
+    {
+      "path": "templates/dos_pdos/data_contract.md",
+      "size_bytes": 564,
+      "sha256": "b6e7898960490f275ff48d4a0859cae7691da3f652d79372c44e3c45647d7cc1"
+    },
+    {
+      "path": "templates/dos_pdos/data_template.csv",
+      "size_bytes": 381,
+      "sha256": "d7759460745624aabc362996f14c666ec2f1ad78bd43bcf336526c94d1a56f40"
+    },
+    {
+      "path": "templates/dos_pdos/example_bi2s3_dos.csv",
+      "size_bytes": 7124,
+      "sha256": "d8cb1b0e30cf83abbc80989b7f8e1d22a299beac4e2107d15b02ba08c3b8478f"
+    },
+    {
+      "path": "templates/dos_pdos/manifest.yaml",
+      "size_bytes": 1627,
+      "sha256": "a0d50844735e9f6073ba1a3065db45599d2bb2aa092446356677d3786e751bff"
+    },
+    {
+      "path": "templates/dos_pdos/runner.py",
+      "size_bytes": 401,
+      "sha256": "f2e0de2cd7a9068445f30286ba152fdbc57013fc46e85575de2be55231fd61dd"
+    },
+    {
+      "path": "templates/dos_pdos/schema.json",
+      "size_bytes": 291,
+      "sha256": "e388d5456c219f9dea39af751026551f8f7c867cef1607347af4d033ffbce778"
+    },
+    {
+      "path": "templates/dos_pdos/service.py",
+      "size_bytes": 212,
+      "sha256": "3cfb7542d0fef950ab857f75749df2b3b29d0e8a042b8e862647f81730fd13a4"
+    },
+    {
+      "path": "templates/dos_pdos/visual_contract.md",
+      "size_bytes": 1011,
+      "sha256": "2480a6aa878ad3507ab69d8cfad7b25be75cd1b99b9beed770628d5312a25eac"
     },
     {
       "path": "templates/dsc/data_contract.md",
@@ -1642,6 +1722,46 @@
       "path": "templates/raw_summary/visual_contract.md",
       "size_bytes": 270,
       "sha256": "58feda1bef9ed1c77cb48c33f3302f20f80455fe761f25ada66bcd4c6a2cac44"
+    },
+    {
+      "path": "templates/reaction_profile/data_contract.md",
+      "size_bytes": 576,
+      "sha256": "32060b3299f1fd8cd801e46f2d9daaf8b4c2dd3894060cba6b2c2cc1889c986f"
+    },
+    {
+      "path": "templates/reaction_profile/data_template.csv",
+      "size_bytes": 80,
+      "sha256": "d91a6f2f7bfcaa9ee8a9002f7224de91e14d7fb8c3b1370459ab7ae8330ffcc7"
+    },
+    {
+      "path": "templates/reaction_profile/example_hcho.csv",
+      "size_bytes": 82,
+      "sha256": "0e4eeac5a195f1228dad8fe2e26db2c02b107c6ae020bf39f046f4dd0b88487f"
+    },
+    {
+      "path": "templates/reaction_profile/manifest.yaml",
+      "size_bytes": 1710,
+      "sha256": "6576d74e7dd68d3f277b53fdf3ad94c58e6fcd308a65ef9811e2214dcf163679"
+    },
+    {
+      "path": "templates/reaction_profile/runner.py",
+      "size_bytes": 416,
+      "sha256": "43be02decbf638c334cda298c46d6148f937184e9e83e9d5e82796c01a771d86"
+    },
+    {
+      "path": "templates/reaction_profile/schema.json",
+      "size_bytes": 299,
+      "sha256": "ae0573615cc4ab821934866060cac303115b962b6ea5fc1e326f6e0555230137"
+    },
+    {
+      "path": "templates/reaction_profile/service.py",
+      "size_bytes": 220,
+      "sha256": "8802e587fc18fe51ef3ab29213439d46469adadf1eace889113d199da14a7ab9"
+    },
+    {
+      "path": "templates/reaction_profile/visual_contract.md",
+      "size_bytes": 927,
+      "sha256": "88a52ffb6719fd878e26b82c2f12cc28b8911d41d98f21ad57892e6a05573e0c"
     },
     {
       "path": "templates/sankey/data_contract.md",

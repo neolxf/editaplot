@@ -2216,7 +2216,7 @@ def test_bundled_runtime_is_self_contained_for_doctor_and_catalog() -> None:
 
     assert result["ready_for_analysis"] is True
     assert Path(next(item["value"] for item in result["checks"] if item["name"] == "engine")) == RUNTIME
-    assert palettes["palette_count"] == 8
+    assert palettes["palette_count"] == 11
     manifest = json.loads((RUNTIME / "runtime-manifest.json").read_text(encoding="utf-8"))
     assert manifest["file_count"] >= 300
 
@@ -2412,12 +2412,13 @@ def test_palette_catalog_is_chinese_first_and_has_advanced_options() -> None:
     public = palette_catalog(engine_home=ENGINE)
     complete = palette_catalog(engine_home=ENGINE, public_only=False)
 
-    assert public["palette_count"] == 8
-    assert complete["palette_count"] == 10
+    assert public["palette_count"] == 11
+    assert complete["palette_count"] == 14
     assert all(item["name_zh"] and item["palette_id"] for item in complete["palettes"])
     assert {item["palette_id"] for item in complete["palettes"] if not item["public_default"]} == {
         "forest_amber",
         "violet_lime",
+        "cvd_safe",
     }
 
 

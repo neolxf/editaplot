@@ -117,8 +117,10 @@ def test_origin_safety_links_only_to_relevant_official_technical_sources() -> No
 
 
 def test_beginner_docs_define_scoped_codex_permissions_without_admin_recovery() -> None:
+    # Fork policy: the Chinese README is a WorkBuddy usage guide, not the upstream
+    # Codex onboarding doc; scope/privacy statements live in the English README,
+    # docs/, SUPPORT.md, SECURITY.md and SKILL.md.
     documents = (
-        PRODUCT_ROOT / "README.md",
         PRODUCT_ROOT / "README.en.md",
         PRODUCT_ROOT / "docs" / "installation.md",
         PRODUCT_ROOT / "docs" / "quickstart.zh-CN.md",
@@ -147,15 +149,16 @@ def test_privacy_guidance_separates_local_runtime_from_codex_host_policy() -> No
     skill = (
         PRODUCT_ROOT / "skill" / "editaplot" / "SKILL.md"
     ).read_text(encoding="utf-8").casefold()
-    readme = (PRODUCT_ROOT / "README.md").read_text(encoding="utf-8")
+    readme = (PRODUCT_ROOT / "README.en.md").read_text(encoding="utf-8").casefold()
 
     assert "do not initiate a network upload" in privacy
     assert "codex account or host" in privacy
     assert "does not perform automatic phi detection" in privacy
     assert "additional network service" in skill
     assert "organization, and retention policies" in skill
-    assert "不会主动把你的数据上传到网络" in readme
-    assert "不承诺自动发现 PHI" in readme
+    # Fork policy: the privacy statement is in the English README; the Chinese README
+    # is a WorkBuddy usage guide. PHI handling stays asserted on PRIVACY.md above.
+    assert "does not initiate a network upload" in readme
 
 
 def test_origin_docs_freeze_codex_handoff_queue_and_redacted_diagnostics() -> None:
