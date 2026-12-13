@@ -3,17 +3,21 @@
 
 Walks: understand -> confirmation -> plan -> render, so a single invocation
 proves each DFT template produces an editable Origin project from real data.
+
+Works in two layouts:
+
+* inside an engine checkout (``<root>/scripts/render_dft_templates.py``) -- the
+  root is derived from this file's location;
+* inside a Skill package, where the engine lives elsewhere -- pass
+  ``--engine-home`` or set ``EDITAPLOT_ENGINE_HOME`` (a repository root, or the
+  ``runtime`` directory inside it).
 """
 import argparse
 import json
+import os
 import subprocess
 import sys
 from pathlib import Path
-
-# Resolve the repository root from this script's location (scripts/ -> parent).
-REPO_ROOT = Path(__file__).resolve().parent.parent
-ED = str(REPO_ROOT / "editaplot.cmd")
-TPL_ROOT = REPO_ROOT / "runtime" / "templates"
 
 JOBS = [
     {
@@ -31,8 +35,43 @@ JOBS = [
 ]
 
 
-def run(args):
-    result = subprocess.run([ED] + args, capture_output=True, text=True, encoding="utf-8", errors="replace")
+def _is_engine_root(path: Path) -> bool:
+    return (path / "editaplot.cmd").is_file() and (path / "runtime" / "templates").is_dir()
+
+
+def _is_engine_runtime(path: Path) -> bool:
+    return (path / "templates").is_dir() and (path / "src" / "origin_sciplot").is_dir()
+
+
+def resolve_engine_root(explicit=None) -> Path:
+    """Locate the engine root without assuming this file sits inside it."""
+    candidates = []
+    if explicit:
+        candidates.append(Path(explicit))
+    env_value = os.environ.get("EDITAPLOT_ENGINE_HOME")
+    if env_value:
+        candidates.append(Path(env_value))
+    # Layout A: skill package -> scripts/ is not next to the engine.
+    # Layout B: engine checkout -> scripts/ parent is the engine root.
+    candidates.append(Path(__file__).resolve().parent.parent)
+
+    for candidate in candidates:
+        try:
+            resolved = candidate.expanduser().resolve()
+        except OSError:
+            continue
+        if _is_engine_root(resolved):
+            return resolved
+        if _is_engine_runtime(resolved):
+            return resolved.parent
+    raise SystemExit(
+        "无法定位 EditaPlot 引擎根目录。请用 --engine-home 指向引擎仓库根"
+        "（含 editaplot.cmd 的目录），或设置环境变量 EDITAPLOT_ENGINE_HOME。")
+
+
+def run(ed: Path, args):
+    result = subprocess.run([str(ed)] + args, capture_output=True, text=True,
+                            encoding="utf-8", errors="replace")
     return result.stdout
 
 
@@ -46,23 +85,52 @@ def json_body(text):
         return None
 
 
+def find_done(text):
+    """The CLI streams one JSON object per line; pick the final ``done`` record."""
+    fallback = None
+    for line in text.splitlines():
+        line = line.strip()
+        if not line.startswith("{"):
+            continue
+        try:
+            obj = json.loads(line)
+        except Exception:
+            continue
+        if obj.get("type") == "done":
+            fallback = obj
+    if fallback is not None:
+        return fallback
+    return json_body(text)
+
+
 def main():
     parser = argparse.ArgumentParser(
         description="End-to-end render driver for the three DFT templates.")
-    parser.add_argument("--work-dir", type=Path,
-                        default=REPO_ROOT / "artifacts" / "dft_render_work",
+    parser.add_argument("--engine-home", default=None,
+                        help="EditaPlot engine root (the folder holding editaplot.cmd). "
+                             "Defaults to EDITAPLOT_ENGINE_HOME or this script's parent.")
+    parser.add_argument("--work-dir", type=Path, default=None,
                         help="Working directory for intermediate JSON and rendered output.")
     args = parser.parse_args()
-    work = args.work_dir.resolve()
+
+    root = resolve_engine_root(args.engine_home)
+    ed = root / "editaplot.cmd"
+    tpl_root = root / "runtime" / "templates"
+    work = (args.work_dir or (root / "artifacts" / "dft_render_work")).resolve()
     work.mkdir(parents=True, exist_ok=True)
+    print(f"引擎根目录: {root}")
+    print(f"工作目录  : {work}")
 
     for job in JOBS:
         tid = job["template_id"]
-        data = TPL_ROOT / tid / job["data"]
+        data = tpl_root / tid / job["data"]
+        if not data.is_file():
+            print(f"\n=== {tid} ===\n  跳过：示例数据不存在 {data}")
+            continue
         print(f"\n=== {tid} ===")
         # 1. understand
         und_path = work / f"{tid}_understanding.json"
-        out = run(["understand", str(data), "--template-id", tid, "--output", str(und_path)])
+        run(ed, ["understand", str(data), "--template-id", tid, "--output", str(und_path)])
         und = json.loads(und_path.read_text(encoding="utf-8"))
         if not und.get("ok"):
             print("  understand FAILED:", json.dumps(und.get("error"), ensure_ascii=False))
@@ -73,20 +141,21 @@ def main():
         conf_path.write_text(json.dumps(conf, ensure_ascii=False), encoding="utf-8")
         # 3. plan (no explicit mapping -> auto mapping, hash matches understand)
         plan_path = work / f"{tid}_plan.json"
-        out = run(["plan", str(data), "--template-id", tid, "--claim", job["claim"],
-                   "--semantic-confirmation-json", str(conf_path), "--output", str(plan_path)])
+        out = run(ed, ["plan", str(data), "--template-id", tid, "--claim", job["claim"],
+                       "--semantic-confirmation-json", str(conf_path), "--output", str(plan_path)])
         plan = json_body(out)
         if plan is None or not plan.get("can_render"):
             print("  plan FAILED:", json.dumps((plan or {}).get("error", out[-300:]), ensure_ascii=False))
             continue
         # 4. render
         out_dir = work / job["out_dir"]
-        out = run(["render", str(plan_path), "--output-dir", str(out_dir)])
-        body = json_body(out) if json_body(out) else None
+        out = run(ed, ["render", str(plan_path), "--output-dir", str(out_dir)])
+        body = find_done(out)
         if body and body.get("type") == "done":
             print(f"  RENDER OK -> {body.get('opju')}")
         else:
-            tail = [l for l in out.splitlines() if '"type":"done"' in l or 'error' in l.lower()]
+            tail = [line for line in out.splitlines()
+                    if '"type":"done"' in line or "error" in line.lower()]
             print("  render:", tail[-1][:200] if tail else out[-300:])
     return 0
 
