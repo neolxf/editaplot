@@ -132,11 +132,13 @@ def test_initial_public_assets_are_deterministic_and_aggregate_only() -> None:
 
     assert set(payload) == {"schema_version", "repository", "snapshots"}
     assert payload["schema_version"] == 1
-    assert payload["repository"] == "hang-jin/editaplot"
-    assert payload["snapshots"][0] == {"date": "2026-07-22", "stars": 31}
+    # Fork: the public baseline is re-based on this repository, so the
+    # aggregate payload and its rendered SVG describe neolxf/editaplot.
+    assert payload["repository"] == "neolxf/editaplot"
+    assert payload["snapshots"][0] == {"date": "2026-12-13", "stars": 0}
     assert len(payload["snapshots"]) >= 1
     assert all(set(item) == {"date", "stars"} for item in payload["snapshots"])
-    assert trend.load_payload(data_path, "hang-jin/editaplot") == payload
+    assert trend.load_payload(data_path, "neolxf/editaplot") == payload
     assert svg_path.read_text(encoding="utf-8") == trend.render_svg(
         payload["repository"], payload["snapshots"]
     )
